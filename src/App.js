@@ -1,11 +1,12 @@
-
-import './App.css';
+import Body from "./Components/Body";
 
 function App() {
   return (
-    <div className="App">
-      <h1 className="bg-red-500 font-medium text-9xl">Hello</h1>
-    </div>
+ <div>
+     <Body/>
+   
+ </div>
+   
   );
 }
 
