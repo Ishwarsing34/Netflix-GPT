@@ -1,13 +1,30 @@
-import React from "react";
-import { useState } from "react";
+import React, { useRef, useState } from "react";
 import Header from "./Header";
+import { checkValidData } from "../Utils/validate";
 
 const Login = () => {
   const [isSignInForm, setIsSignInForm] = useState(true);
 
-  const togglesignIn = () => {
+  const [errorMsg, setErrorMsg] = useState(null);
+
+  const email = useRef(null);
+  const password = useRef(null);
+  const name = useRef(null);
+
+  const toggleSignIn = () => {
     setIsSignInForm(!isSignInForm);
   };
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault(); // prevent page reload
+    // console.log(name.current.value);
+    // console.log(password.current.value);
+
+    const msg =  checkValidData(email.current.value,password.current.value,name.current.value);
+    // console.log(msg);
+    setErrorMsg(msg);
+  };
+
   return (
     <div className="relative w-full h-screen bg-black">
       {/* Background Image */}
@@ -24,37 +41,50 @@ const Login = () => {
       <Header />
 
       {/* Sign-in Form */}
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-80 p-12 rounded-md w-96 flex flex-col">
+      <form
+        onSubmit={handleFormSubmit}
+        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-80 p-12 rounded-md w-96 flex flex-col"
+      >
         <h2 className="text-3xl text-white font-bold mb-6">
           {isSignInForm ? "Sign In" : "Sign Up"}
         </h2>
+
         {!isSignInForm && (
           <input
-            type="Name"
+            type="name"
+            ref={name}
             placeholder="Name"
             className="p-3 mb-4 rounded bg-gray-800 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-600"
           />
         )}
+
         <input
           type="email"
+          ref={email}
           placeholder="Email Address"
           className="p-3 mb-4 rounded bg-gray-800 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-600"
         />
+
         <input
           type="password"
+          ref={password}
           placeholder="Password"
           className="p-3 mb-6 rounded bg-gray-800 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-600"
         />
-        <button className="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded transition">
+         <p className="text-red-500 mb-3 text-lg font-bold">{errorMsg}</p>
+        <button
+          type="submit"
+          className="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded transition"
+        >
           {isSignInForm ? "Sign In" : "Sign Up"}
         </button>
 
-        <p className="text-white py-5 cursor-pointer" onClick={togglesignIn}>
+        <p className="text-white py-5 cursor-pointer" onClick={toggleSignIn}>
           {isSignInForm
-            ? "New to NETFLIX ? Sign Up Now"
-            : "Already a Member Sign In now"}
+            ? "New to NETFLIX? Sign Up Now"
+            : "Already a Member? Sign In now"}
         </p>
-      </div>
+      </form>
     </div>
   );
 };
