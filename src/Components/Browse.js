@@ -1,11 +1,12 @@
+import Header from "./Header";
 
 
 const Browse = () => {
   return (
     <div>
-      <h1>hello</h1>
+      <Header/>
     </div>
   )
 }
 
-export default Browse
+export default Browse;

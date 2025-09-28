@@ -8,6 +8,12 @@
 - routing 
 - form validation
 - useRef hook
+- Firebase setup
+- Deploying are app to production
+- Create signUp user AC 
+- Implement sign in user API
+- Created Redux store with userSlice
+- Implemented sign out and update profile
 
 # Features
  

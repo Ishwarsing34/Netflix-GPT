@@ -1,15 +1,32 @@
 import React, { useRef, useState } from "react";
 import Header from "./Header";
 import { checkValidData } from "../Utils/validate";
-
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile,
+} from "firebase/auth";
+import { auth } from "../Utils/Firebase";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { addUser } from "../Utils/userSlice";
+import { useSelector } from "react-redux";
+import { useEffect } from "react";
 const Login = () => {
   const [isSignInForm, setIsSignInForm] = useState(true);
+  //  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  const dispatch = useDispatch();
+
+
 
   const [errorMsg, setErrorMsg] = useState(null);
 
   const email = useRef(null);
   const password = useRef(null);
   const name = useRef(null);
+
+  const navigate = useNavigate();
 
   const toggleSignIn = () => {
     setIsSignInForm(!isSignInForm);
@@ -20,10 +37,101 @@ const Login = () => {
     // console.log(name.current.value);
     // console.log(password.current.value);
 
-    const msg =  checkValidData(email.current.value,password.current.value,name.current.value);
+    const msg = checkValidData(
+      email.current.value,
+      password.current.value,
+      // isSignInForm ? name.current?.value : ""
+      name.current?.value
+    );
     // console.log(msg);
     setErrorMsg(msg);
+
+    if (msg) return; // means here is error so dont go further return from here
+
+    //sign in/up logic
+    if (!isSignInForm) {
+      //sign up logic
+      createUserWithEmailAndPassword(
+        auth,
+        email.current.value,
+        password.current.value,
+        name.current.value
+      )
+        .then((userCredential) => {
+          // Signed up
+          const user = userCredential.user;
+
+          updateProfile(user, {
+            displayName: name.current.value,
+            photoURL: "https://avatars.githubusercontent.com/u/179699917?v=4",
+          })
+            .then(() => {
+              // Profile updated!
+              // now navigare
+              const { uid, email, displayName, photoURL } = auth.currentUser; // because our user is getting update here so it is not having the photourl and other things that's why we are using auth
+              dispatch(
+                addUser({
+                  uid: uid,
+                  email: email,
+                  displayName: displayName,
+                  photoURL: photoURL,
+                })
+              );
+              navigate("/browse");
+            })
+            .catch((error) => {
+              // An error occurred
+              // ...
+
+              setErrorMsg(error);
+            });
+          console.log(user);
+
+          // ...
+        })
+        .catch((error) => {
+          const errorCode = error.code;
+          const errorMessage = error.message;
+          setErrorMsg(errorCode + "-" + errorMessage);
+          // ..
+        });
+    } else {
+      //sign in logic
+      signInWithEmailAndPassword(
+        auth,
+        email.current.value,
+        password.current.value
+      )
+        .then((userCredential) => {
+          // Signed in
+          const user = userCredential.user;
+          // ...
+
+          console.log(user);
+
+          navigate("/browse");
+        })
+        .catch((error) => {
+          const errorCode = error.code;
+          const errorMessage = error.message;
+
+          setErrorMsg(errorCode + "-" + errorMessage);
+        });
+    }
+   
+   
+
+
   };
+
+
+    const user = useSelector(store => store.user);
+
+useEffect(() => {
+  if (user) {
+    navigate("/browse"); // prevent logged-in users from accessing login page
+  }
+}, [user, navigate]);
 
   return (
     <div className="relative w-full h-screen bg-black">
@@ -71,7 +179,7 @@ const Login = () => {
           placeholder="Password"
           className="p-3 mb-6 rounded bg-gray-800 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-600"
         />
-         <p className="text-red-500 mb-3 text-lg font-bold">{errorMsg}</p>
+        <p className="text-red-500 mb-3 text-lg font-bold">{errorMsg}</p>
         <button
           type="submit"
           className="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded transition"
